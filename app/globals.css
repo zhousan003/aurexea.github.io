@@ -1442,6 +1442,11 @@ select {
   color: var(--muted);
 }
 
+.message-pagination .text-button {
+  display: inline-flex;
+  align-items: center;
+}
+
 #public-messages {
   scroll-margin-top: 100px;
 }
