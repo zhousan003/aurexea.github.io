@@ -23,11 +23,15 @@ export function HomePage({
       <div className="store-hero">
         <div className="hero-panel">
           <p className="eyebrow">{zh ? "免费智能交易工具" : "Free smart trading tools"}</p>
-          <h1>{zh ? "最新免费 EA" : "Latest Free EAs"}</h1>
+          <h1>{zh ? "共建共享的免费 EA 库" : "A Free EA Library Built by the Community"}</h1>
           <p>
             {zh
-              ? "免费下载 MT4 和 MT5 的 Expert Advisor（EA）、SetFiles 参数文件和量化交易工具。打开产品详情可查看交易品种、平台及已上传的测试报告。"
-              : "Download free Expert Advisors for MT4 and MT5, SetFiles, and quantitative trading tools. Product pages list supported platforms and symbols, with test reports where available."}
+              ? "在曜汇 EA，你可以免费下载 MT4 和 MT5 的 EA 与 SetFiles 参数文件。欢迎把你开发的 EA 或有权分享的参数文件投稿给我们，让更多交易者可以下载、测试和交流。"
+              : "Download free Expert Advisors and SetFiles for MT4 and MT5. Share an EA you built or a SetFile you have permission to distribute so fellow traders can try it and share feedback."}
+          </p>
+          <p>
+            {zh ? "EA 投稿邮箱：" : "EA submissions: "}
+            <a href="mailto:hello@aurexea.cc"><strong>hello@aurexea.cc</strong></a>
           </p>
         </div>
         <div className="hero-feature">
