@@ -1067,6 +1067,23 @@ select {
   font-size: clamp(26px, 4vw, 44px);
 }
 
+.download-ad-link {
+  display: block;
+  max-width: 100%;
+}
+
+.download-ad-image,
+.ad-image-preview {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.ad-image-preview {
+  max-height: 180px;
+}
+
 .ad-code-render {
   width: 100%;
   min-height: 100%;

@@ -140,6 +140,8 @@ model AdSlot {
   desktopCode      String?
   mobileCode       String?
   fallbackCode     String?
+  imageUrl         String?
+  imageLink        String?
   countdownSeconds Int         @default(5)
   isActive         Boolean     @default(true)
   createdAt        DateTime    @default(now())

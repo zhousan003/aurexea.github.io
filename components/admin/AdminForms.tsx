@@ -1,7 +1,7 @@
 import { AdNetwork, PublishStatus } from "@prisma/client";
 import { DonationSection } from "@/components/site/DonationSection";
 import { ProductIdentityFields } from "@/components/admin/ProductIdentityFields";
-import { DonationQrUploadFields, ProductUploadFields } from "@/components/admin/ProductUploadFields";
+import { AdImageUploadField, DonationQrUploadFields, ProductUploadFields } from "@/components/admin/ProductUploadFields";
 import type { AdminCategory, AdminProductRecord } from "@/lib/admin-data";
 import type { PublicDonationSetting } from "@/lib/db-data";
 import {
@@ -256,7 +256,7 @@ export function CategoryAdminPage({
   );
 }
 
-export function AdsAdminPage({ adSlot }: { adSlot: { id: string; name: string; network: AdNetwork; desktopSize: string; mobileSize: string; desktopCode: string | null; mobileCode: string | null; fallbackCode: string | null; countdownSeconds: number; isActive: boolean } | null }) {
+export function AdsAdminPage({ adSlot }: { adSlot: { id: string; name: string; network: AdNetwork; desktopSize: string; mobileSize: string; desktopCode: string | null; mobileCode: string | null; fallbackCode: string | null; imageUrl: string | null; imageLink: string | null; countdownSeconds: number; isActive: boolean } | null }) {
   return (
     <>
       <div className="admin-heading"><div><p className="eyebrow">广告配置</p><h1>下载广告配置</h1></div></div>
@@ -266,6 +266,12 @@ export function AdsAdminPage({ adSlot }: { adSlot: { id: string; name: string; n
           <form className="admin-form" action={saveAdSlot}>
             {adSlot?.id ? <input type="hidden" name="id" value={adSlot.id} /> : null}
             <label>广告位名称<input name="name" type="text" defaultValue={adSlot?.name || "下载等待页主广告位"} required /></label>
+            <AdImageUploadField imageUrl={adSlot?.imageUrl} />
+            <label>
+              图片点击链接（可选）
+              <input name="imageLink" type="url" placeholder="https://example.com" defaultValue={adSlot?.imageLink || ""} />
+            </label>
+            <p>图片上传完成后点击保存。启用广告位后，图片会优先显示在中英文下载等待页。</p>
             <label>广告联盟<select name="network" defaultValue={adSlot?.network || "ADSENSE"}><option value="ADSENSE">Google AdSense</option><option value="CUSTOM">其他广告联盟 / 自定义代码</option></select></label>
             <label>倒计时秒数<input name="countdownSeconds" type="number" min="1" max="60" defaultValue={adSlot?.countdownSeconds || 5} /></label>
             <label>桌面端尺寸模板<input name="desktopSize" type="text" defaultValue={adSlot?.desktopSize || "RESPONSIVE"} /></label>

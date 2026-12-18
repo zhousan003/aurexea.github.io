@@ -435,32 +435,40 @@ export async function saveAdSlot(formData: FormData) {
 
   const id = optionalStr(formData, "id") || "download-main";
 
+  const imageUrl = optionalStr(formData, "imageUrl");
+  const imageLink = optionalStr(formData, "imageLink");
+
+  if (imageUrl && !/^\/uploads\/ad-images\/[a-z0-9.-]+$/.test(imageUrl)) {
+    const uploaded = URL.canParse(imageUrl) ? new URL(imageUrl) : null;
+    if (uploaded?.protocol !== "https:" ||
+        !uploaded.hostname.endsWith(".public.blob.vercel-storage.com") ||
+        !uploaded.pathname.startsWith("/ad-images/")) {
+      throw new Error("请使用后台上传广告图片。");
+    }
+  }
+
+  if (imageLink && (!URL.canParse(imageLink) || !/^https?:$/.test(new URL(imageLink).protocol))) {
+    throw new Error("图片点击链接须以 https:// 或 http:// 开头。");
+  }
+
+  const data = {
+    name: str(formData, "name"),
+    network: str(formData, "network") === "CUSTOM" ? AdNetwork.CUSTOM : AdNetwork.ADSENSE,
+    desktopSize: str(formData, "desktopSize") || "RESPONSIVE",
+    mobileSize: str(formData, "mobileSize") || "RESPONSIVE",
+    desktopCode: optionalStr(formData, "desktopCode"),
+    mobileCode: optionalStr(formData, "mobileCode"),
+    fallbackCode: optionalStr(formData, "fallbackCode"),
+    imageUrl,
+    imageLink,
+    countdownSeconds: decimalNumber(formData, "countdownSeconds", 5),
+    isActive: formData.get("isActive") === "on",
+  };
+
   await prisma.adSlot.upsert({
     where: { id },
-    create: {
-      id,
-      name: str(formData, "name"),
-      placement: AdPlacement.DOWNLOAD_PAGE_MAIN,
-      network: str(formData, "network") === "CUSTOM" ? AdNetwork.CUSTOM : AdNetwork.ADSENSE,
-      desktopSize: str(formData, "desktopSize") || "RESPONSIVE",
-      mobileSize: str(formData, "mobileSize") || "RESPONSIVE",
-      desktopCode: optionalStr(formData, "desktopCode"),
-      mobileCode: optionalStr(formData, "mobileCode"),
-      fallbackCode: optionalStr(formData, "fallbackCode"),
-      countdownSeconds: decimalNumber(formData, "countdownSeconds", 5),
-      isActive: formData.get("isActive") === "on",
-    },
-    update: {
-      name: str(formData, "name"),
-      network: str(formData, "network") === "CUSTOM" ? AdNetwork.CUSTOM : AdNetwork.ADSENSE,
-      desktopSize: str(formData, "desktopSize") || "RESPONSIVE",
-      mobileSize: str(formData, "mobileSize") || "RESPONSIVE",
-      desktopCode: optionalStr(formData, "desktopCode"),
-      mobileCode: optionalStr(formData, "mobileCode"),
-      fallbackCode: optionalStr(formData, "fallbackCode"),
-      countdownSeconds: decimalNumber(formData, "countdownSeconds", 5),
-      isActive: formData.get("isActive") === "on",
-    },
+    create: { ...data, id, placement: AdPlacement.DOWNLOAD_PAGE_MAIN },
+    update: data,
   });
 
   revalidatePath("/admin/ads");

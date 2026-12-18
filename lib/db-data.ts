@@ -25,6 +25,8 @@ export type PublicAdSlot = {
   desktopCode: string | null;
   mobileCode: string | null;
   fallbackCode: string | null;
+  imageUrl: string | null;
+  imageLink: string | null;
   countdownSeconds: number;
   isActive: boolean;
 };

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { uploadPresigned } from "@vercel/blob/client";
 
-type UploadKind = "product-image" | "ea-file" | "donation-qr";
+type UploadKind = "product-image" | "ea-file" | "donation-qr" | "ad-image";
 
 type UploadState = {
   id?: string;
@@ -23,6 +23,11 @@ const uploadCopy: Record<UploadKind, { title: string; hint: string; accept: stri
     title: "EA 文件上传",
     hint: "点击选择 .ex4 / .ex5 / .mq4 / .mq5 / .zip 文件",
     accept: ".ex4,.ex5,.mq4,.mq5,.zip",
+  },
+  "ad-image": {
+    title: "自传广告图片",
+    hint: "选择 JPG / PNG / WebP 图片，最大 4 MB",
+    accept: "image/jpeg,image/png,image/webp",
   },
   "donation-qr": {
     title: "二维码上传",
@@ -98,6 +103,12 @@ function UploadBox({
       return;
     }
 
+    if (kind === "ad-image" && file.size > 4 * 1024 * 1024) {
+      setUpload({ status: "error", fileName: file.name, message: "广告图片不能超过 4 MB。" });
+      event.target.value = "";
+      return;
+    }
+
     setUpload({ status: "uploading", fileName: file.name, message: "正在上传..." });
 
     try {
@@ -169,6 +180,9 @@ function UploadBox({
         <span>{upload.fileName || (upload.url ? "已配置文件地址" : copy.hint)}</span>
         <small>{upload.message || "上传后会自动生成文件地址"}</small>
       </button>
+      {kind === "ad-image" && selectedUrl ? (
+        <img className="ad-image-preview" src={selectedUrl} alt="广告图片预览" />
+      ) : null}
       {selectedUrl ? (
         <a className="upload-result-link" href={selectedUrl} target="_blank" rel="noreferrer">
           查看已上传文件
@@ -326,6 +340,10 @@ export function ProductUploadFields({
       <UploadBox kind="ea-file" fieldName="fileUrl" fileNameFieldName="fileName" defaultUrl={fileUrl} />
     </>
   );
+}
+
+export function AdImageUploadField({ imageUrl }: { imageUrl?: string | null }) {
+  return <UploadBox kind="ad-image" fieldName="imageUrl" defaultUrl={imageUrl} />;
 }
 
 export function DonationQrUploadFields({

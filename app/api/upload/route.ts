@@ -18,6 +18,11 @@ const uploadRules = {
     maxSize: 60 * 1024 * 1024,
     extensions: [".ex4", ".ex5", ".mq4", ".mq5", ".zip"],
   },
+  "ad-image": {
+    directory: "ad-images",
+    maxSize: 4 * 1024 * 1024,
+    extensions: [".jpg", ".jpeg", ".png", ".webp"],
+  },
   "donation-qr": {
     directory: "donation-qr",
     maxSize: 8 * 1024 * 1024,
@@ -106,6 +111,10 @@ export async function POST(request: Request) {
 
     if (!rule.extensions.includes(extension as never)) {
       return NextResponse.json({ ok: false, message: "文件格式不支持。" }, { status: 400 });
+    }
+
+    if (kind === "ad-image" && (!file.size || !["image/jpeg", "image/png", "image/webp"].includes(file.type))) {
+      return NextResponse.json({ ok: false, message: "请选择 JPG、PNG 或 WebP 广告图片。" }, { status: 400 });
     }
 
     if (file.size > rule.maxSize) {

@@ -19,6 +19,9 @@ export function DownloadWait({
   const [ready, setReady] = useState(false);
   const [downloadUrl, setDownloadUrl] = useState("");
   const adCode = adSlot?.desktopCode || adSlot?.fallbackCode || "";
+  const adImage = adSlot?.imageUrl ? (
+    <img className="download-ad-image" src={adSlot.imageUrl} alt={locale === "zh" ? "广告" : "Advertisement"} />
+  ) : null;
   const downloadPath = `/api/download-file?productId=${encodeURIComponent(product.id || "")}&slug=${encodeURIComponent(product.slug)}&locale=${locale}`;
 
   useEffect(() => {
@@ -83,7 +86,13 @@ export function DownloadWait({
       </div>
       <div className="responsive-ad-stage">
         <div className="large-ad-box">
-          {adCode ? (
+          {adImage ? (
+            adSlot?.imageLink ? (
+              <a className="download-ad-link" href={adSlot.imageLink} target="_blank" rel="sponsored noopener noreferrer">
+                {adImage}
+              </a>
+            ) : adImage
+          ) : adCode ? (
             <div
               className="ad-code-render"
               dangerouslySetInnerHTML={{ __html: adCode }}
