@@ -1432,6 +1432,20 @@ select {
   gap: 14px;
 }
 
+.message-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+  color: var(--muted);
+}
+
+#public-messages {
+  scroll-margin-top: 100px;
+}
+
 .message-card {
   padding: 18px;
   box-shadow: none;

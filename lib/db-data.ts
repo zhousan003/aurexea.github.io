@@ -323,33 +323,56 @@ export async function getDonationSetting(): Promise<PublicDonationSetting | null
   }
 }
 
-export async function getPublicGuestMessages(locale: Locale, limit = 12): Promise<PublicGuestMessage[]> {
+export type PublicGuestMessagePage = {
+  messages: PublicGuestMessage[];
+  page: number;
+  totalPages: number;
+};
+
+const guestMessagesPerPage = 12;
+
+export async function getPublicGuestMessages(
+  locale: Locale,
+  pageParam?: string | string[],
+): Promise<PublicGuestMessagePage> {
+  const emptyPage = { messages: [], page: 1, totalPages: 1 };
   if (!hasDatabaseUrl()) {
-    return [];
+    return emptyPage;
   }
 
-  try {
-    const messages = await prisma.guestMessage.findMany({
-      where: {
-        locale: locale === "en" ? PrismaLocale.en : PrismaLocale.zh,
-        status: PublishStatus.PUBLISHED,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-      take: limit,
-    });
+  const requestedPage = typeof pageParam === "string" && /^[1-9][0-9]*$/.test(pageParam)
+    ? Number(pageParam)
+    : 1;
+  const where = {
+    locale: locale === "en" ? PrismaLocale.en : PrismaLocale.zh,
+    status: PublishStatus.PUBLISHED,
+  };
 
-    return messages.map((message) => ({
-      id: message.id,
-      name: message.name,
-      content: message.content,
-      reply: message.reply,
-      createdAt: message.createdAt.toISOString(),
-      repliedAt: message.repliedAt?.toISOString() || null,
-    }));
+  try {
+    return await prisma.$transaction(async (db) => {
+      const count = await db.guestMessage.count({ where });
+      const totalPages = Math.max(1, Math.ceil(count / guestMessagesPerPage));
+      const page = Math.min(requestedPage, totalPages);
+      const messages = await db.guestMessage.findMany({
+        where,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: (page - 1) * guestMessagesPerPage,
+        take: guestMessagesPerPage,
+        select: { id: true, name: true, content: true, reply: true, createdAt: true, repliedAt: true },
+      });
+
+      return {
+        messages: messages.map((message) => ({
+          ...message,
+          createdAt: message.createdAt.toISOString(),
+          repliedAt: message.repliedAt?.toISOString() ?? null,
+        })),
+        page,
+        totalPages,
+      };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
   } catch {
-    return [];
+    return emptyPage;
   }
 }
 

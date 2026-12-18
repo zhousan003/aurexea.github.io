@@ -19,15 +19,16 @@ export const metadata: Metadata = {
 export default async function ZhMessagesPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ sent?: string; error?: string }>;
+  searchParams?: Promise<{ sent?: string; error?: string; page?: string | string[] }>;
 }) {
-  const [messages, params] = await Promise.all([getPublicGuestMessages("zh"), searchParams]);
+  const params = await searchParams;
+  const messagePage = await getPublicGuestMessages("zh", params?.page);
 
   return (
     <>
       <SiteHeader locale="zh" />
       <main>
-        <MessageBoardPage locale="zh" messages={messages} sent={params?.sent === "1"} error={params?.error === "1"} />
+        <MessageBoardPage locale="zh" messagePage={messagePage} sent={params?.sent === "1"} error={params?.error === "1"} />
       </main>
     </>
   );

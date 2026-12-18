@@ -19,15 +19,16 @@ export const metadata: Metadata = {
 export default async function EnMessagesPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ sent?: string; error?: string }>;
+  searchParams?: Promise<{ sent?: string; error?: string; page?: string | string[] }>;
 }) {
-  const [messages, params] = await Promise.all([getPublicGuestMessages("en"), searchParams]);
+  const params = await searchParams;
+  const messagePage = await getPublicGuestMessages("en", params?.page);
 
   return (
     <>
       <SiteHeader locale="en" />
       <main>
-        <MessageBoardPage locale="en" messages={messages} sent={params?.sent === "1"} error={params?.error === "1"} />
+        <MessageBoardPage locale="en" messagePage={messagePage} sent={params?.sent === "1"} error={params?.error === "1"} />
       </main>
     </>
   );

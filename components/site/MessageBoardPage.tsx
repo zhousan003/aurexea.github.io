@@ -1,4 +1,5 @@
-import type { PublicGuestMessage } from "@/lib/db-data";
+import Link from "next/link";
+import type { PublicGuestMessagePage } from "@/lib/db-data";
 import type { Locale } from "@/lib/site-data";
 
 function formatDate(locale: Locale, value: string) {
@@ -11,16 +12,18 @@ function formatDate(locale: Locale, value: string) {
 
 export function MessageBoardPage({
   locale,
-  messages,
+  messagePage,
   sent,
   error,
 }: {
   locale: Locale;
-  messages: PublicGuestMessage[];
+  messagePage: PublicGuestMessagePage;
   sent?: boolean;
   error?: boolean;
 }) {
   const zh = locale === "zh";
+  const { messages, page, totalPages } = messagePage;
+  const pageHref = (target: number) => `/${locale}/messages${target > 1 ? `?page=${target}` : ""}#public-messages`;
 
   return (
     <div className="message-page">
@@ -83,11 +86,11 @@ export function MessageBoardPage({
           </form>
         </section>
 
-        <section className="message-list-panel">
+        <section className="message-list-panel" id="public-messages">
           <div className="section-bar compact-bar">
             <div>
               <p className="eyebrow">{zh ? "公开回复" : "Public Replies"}</p>
-              <h2>{zh ? "最新留言" : "Latest Messages"}</h2>
+              <h2>{zh ? "公开留言" : "Public Messages"}</h2>
             </div>
           </div>
           <div className="message-list">
@@ -111,6 +114,21 @@ export function MessageBoardPage({
               </div>
             )}
           </div>
+          {totalPages > 1 ? (
+            <nav className="message-pagination" aria-label={zh ? "留言分页" : "Message pagination"}>
+              {page > 1 ? (
+                <Link className="text-button" href={pageHref(page - 1)}>
+                  {zh ? "上一页" : "Previous"}
+                </Link>
+              ) : null}
+              <span aria-current="page">{zh ? `第 ${page} / ${totalPages} 页` : `Page ${page} of ${totalPages}`}</span>
+              {page < totalPages ? (
+                <Link className="text-button" href={pageHref(page + 1)}>
+                  {zh ? "下一页" : "Next"}
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
         </section>
       </div>
     </div>
